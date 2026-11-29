@@ -14,6 +14,29 @@
     }
   }
 
+  function setContent(element, value) {
+    const parts = value.split(/(\bvictorini\b)/ig);
+    if (parts.length === 1) {
+      element.textContent = value;
+      return;
+    }
+
+    const content = document.createDocumentFragment();
+    parts.forEach((part) => {
+      if (part.toLowerCase() !== 'victorini') {
+        content.appendChild(document.createTextNode(part));
+        return;
+      }
+      const link = document.createElement('a');
+      link.href = 'https://codevictorini.github.io/portfolio/';
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = part;
+      content.appendChild(link);
+    });
+    element.replaceChildren(content);
+  }
+
   async function applyContent() {
     const rows = await window.PuntKlikSiteAuth.request(
       '/rest/v1/site_content?select=content_key,content_value'
@@ -33,7 +56,7 @@
 
     document.querySelectorAll('[data-site-content]').forEach((element) => {
       const value = values.get(element.dataset.siteContent);
-      if (value !== undefined) element.textContent = value;
+      if (value !== undefined) setContent(element, value);
     });
     document.querySelectorAll('[data-site-link]').forEach((element) => {
       const value = values.get(element.dataset.siteLink);
