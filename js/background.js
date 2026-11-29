@@ -8,6 +8,7 @@ let syncQueue = Promise.resolve();
 
 chrome.runtime.onInstalled.addListener((details) => {
   if (details.reason !== 'install') return;
+  chrome.tabs.create({ url: 'https://codevictorini.github.io/Smartschool-puntenklikker/' });
   setLocalStorage({ onboardingPending: true }).catch((error) => {
     console.error('PuntKlik rondleiding kon niet worden voorbereid:', error);
   });
