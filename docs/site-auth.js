@@ -5,6 +5,7 @@
   const supabaseUrl = config && typeof config.url === 'string' ? config.url.replace(/\/+$/, '') : '';
   const sessionKey = 'puntklikWebsiteAuthSession';
   const verifierKey = 'puntklikWebsitePkceVerifier';
+  let initializationPromise;
 
   function ensureConfiguration() {
     if (
@@ -167,9 +168,14 @@
     return stored;
   }
 
-  async function initialize() {
-    await finishLogin();
-    return restoreSession();
+  function initialize() {
+    if (!initializationPromise) {
+      initializationPromise = (async () => {
+        await finishLogin();
+        return restoreSession();
+      })();
+    }
+    return initializationPromise;
   }
 
   async function isOwner(session) {
@@ -185,6 +191,9 @@
   async function logout(session) {
     await request('/auth/v1/logout', { method: 'POST', session });
     localStorage.removeItem(sessionKey);
+    document.querySelectorAll('[data-owner-nav]').forEach((link) => {
+      link.hidden = true;
+    });
   }
 
   window.PuntKlikSiteAuth = Object.freeze({
@@ -194,4 +203,20 @@
     isOwner,
     logout,
   });
+
+  const ownerNavigationLinks = document.querySelectorAll('[data-owner-nav]');
+  if (ownerNavigationLinks.length) {
+    void (async () => {
+      try {
+        const session = await initialize();
+        if (session && await isOwner(session)) {
+          ownerNavigationLinks.forEach((link) => {
+            link.hidden = false;
+          });
+        }
+      } catch (error) {
+        console.warn('Ownerlink blijft verborgen omdat de rechten niet konden worden gecontroleerd.', error);
+      }
+    })();
+  }
 })();

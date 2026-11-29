@@ -31,23 +31,25 @@ body {
 }
 .site-toolbar .page-link:hover,
 .site-toolbar .github-link:hover { background: #fff; }
-.site-toolbar .github-link { display: inline-flex; align-items: center; gap: 5px; margin-left: 0; }
-.site-toolbar .github-icon { width: 15px; height: 15px; fill: currentColor; }
+.site-toolbar .github-link,
 .site-toolbar .discord-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 6px 8px;
+  display: inline-grid;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  place-items: center;
+  margin-left: 0;
   border: 1px solid #e6d5bd;
   border-radius: 8px;
+}
+.site-toolbar .github-icon { display: block; width: 18px; height: 18px; }
+.site-toolbar .discord-link {
   background: transparent;
   color: #382b21;
-  margin-left: 0;
 }
 .site-toolbar .discord-link:hover { background: #fff; color: #382b21; }
-.site-toolbar .discord-icon { width: 15px; height: 15px; }
-.site-toolbar .discord-link svg { width: 15px; height: 15px; fill: #5865f2; }
-.site-toolbar .discord-link::after { content: "Discord"; }
+.site-toolbar .discord-icon { display: block; width: 18px; height: 18px; }
+.site-toolbar .discord-link::after { content: none; }
 .site-toolbar a:focus-visible {
   outline: 2px dashed #a5553c;
   outline-offset: 3px;
@@ -271,7 +273,8 @@ input, textarea, button { font: inherit; }
 @media (max-width: 560px) {
   .site-header { flex-wrap: wrap; }
   .site-toolbar { width: 100%; flex-wrap: wrap; justify-content: flex-end; gap: 5px; }
-  .site-toolbar .page-link, .site-toolbar .github-link, .site-toolbar .discord-link { padding: 5px 7px; }
+  .site-toolbar .page-link { padding: 5px 7px; }
+  .site-toolbar .github-link, .site-toolbar .discord-link { width: 32px; height: 32px; padding: 0; }
   .community-section { padding: 15px; }
   .roadmap-item-header { flex-direction: column; }
   .about-manage-item { grid-template-columns: 1fr; }
