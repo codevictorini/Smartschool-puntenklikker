@@ -280,3 +280,7 @@ input, textarea, button { font: inherit; }
   .about-manage-item { grid-template-columns: 1fr; }
   .site-admin-field-grid { grid-template-columns: 1fr; }
 }
+
+.portfolio-link { color: inherit !important; text-decoration: none; }
+.portfolio-link:hover { text-decoration: underline; text-decoration-color: #b9a997; text-underline-offset: 2px; }
+.portfolio-link:focus-visible { outline: 2px solid #a5553c; outline-offset: 2px; }

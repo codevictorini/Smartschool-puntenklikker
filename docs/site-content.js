@@ -29,6 +29,7 @@
       }
       const link = document.createElement('a');
       link.href = 'https://codevictorini.github.io/portfolio/';
+      link.className = 'portfolio-link';
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
       link.textContent = part;
