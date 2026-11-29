@@ -165,11 +165,12 @@ Deno.serve(async (request: Request): Promise<Response> => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         embeds: [{
-          title: `Nieuw contactbericht · ${source}`,
+          author: { name: `${source} · Contact` },
+          title: "Nieuw bericht",
           description: escapeDiscordMarkdown(message).slice(0, 4096),
-          color: 0x5865f2,
+          color: 0x080808,
           fields: embedFields,
-          footer: { text: "Contactformulier" },
+          footer: { text: "Victorini · Contactformulier" },
           timestamp: new Date().toISOString(),
         }],
         allowed_mentions: { parse: [] },
