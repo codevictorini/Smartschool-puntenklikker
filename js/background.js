@@ -7,6 +7,12 @@ const supabaseUrl = supabaseConfig && supabaseConfig.url
 let syncQueue = Promise.resolve();
 
 chrome.runtime.onInstalled.addListener((details) => {
+  chrome.runtime.setUninstallURL(
+    'https://codevictorini.github.io/portfolio/verwijderfeedback.html?extension=puntklik'
+  ).catch((error) => {
+    console.warn('De feedbackpagina voor verwijderen kon niet worden ingesteld:', error);
+  });
+
   if (details.reason !== 'install') return;
   chrome.tabs.create({ url: 'https://codevictorini.github.io/Smartschool-puntenklikker/' });
   setLocalStorage({ onboardingPending: true }).catch((error) => {
