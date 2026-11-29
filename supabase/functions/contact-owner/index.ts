@@ -69,10 +69,11 @@ Deno.serve(async (request: Request): Promise<Response> => {
   if (!isRecord(body)) return jsonResponse(origin, 400, { error: "Ongeldige aanvraag." });
 
   const name = typeof body.name === "string" ? body.name.trim() : "";
+  const discordUsername = typeof body.discordUsername === "string" ? body.discordUsername.trim() : "";
   const message = typeof body.message === "string" ? body.message.trim() : "";
   const company = typeof body.company === "string" ? body.company.trim() : "";
   if (company) return jsonResponse(origin, 400, { error: "Ongeldige aanvraag." });
-  if (name.length < 2 || name.length > 80 || message.length < 5 || message.length > 1500) {
+  if (name.length < 2 || name.length > 80 || discordUsername.length > 80 || message.length < 5 || message.length > 1500) {
     return jsonResponse(origin, 400, { error: "Controleer je naam en bericht." });
   }
 
@@ -151,11 +152,10 @@ Deno.serve(async (request: Request): Promise<Response> => {
     return jsonResponse(origin, 400, { error: "Ongeldige aanvraag." });
   }
 
-  const discordMessage = [
-    `**${source} contactformulier**`,
-    `**Naam:** ${escapeDiscordMarkdown(name)}`,
-    `**Bericht:**\n${escapeDiscordMarkdown(message)}`,
-  ].join("\n");
+  const embedFields = [
+    { name: "Naam", value: escapeDiscordMarkdown(name).slice(0, 1024), inline: true },
+    { name: "Discord-gebruikersnaam", value: discordUsername ? escapeDiscordMarkdown(discordUsername).slice(0, 1024) : "Niet opgegeven", inline: true },
+  ];
 
   let discordResponse: Response;
   try {
@@ -164,7 +164,14 @@ Deno.serve(async (request: Request): Promise<Response> => {
       redirect: "error",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        content: discordMessage,
+        embeds: [{
+          title: `Nieuw contactbericht · ${source}`,
+          description: escapeDiscordMarkdown(message).slice(0, 4096),
+          color: 0x5865f2,
+          fields: embedFields,
+          footer: { text: "Contactformulier" },
+          timestamp: new Date().toISOString(),
+        }],
         allowed_mentions: { parse: [] },
       }),
     });
