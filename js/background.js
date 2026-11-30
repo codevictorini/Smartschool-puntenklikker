@@ -6,7 +6,7 @@ const supabaseUrl = supabaseConfig && supabaseConfig.url
   : '';
 let syncQueue = Promise.resolve();
 
-chrome.runtime.onInstalled.addListener((details) => {
+chrome.runtime.onInstalled.addListener(async (details) => {
   chrome.runtime.setUninstallURL(
     'https://codevictorini.github.io/portfolio/verwijderfeedback.html?extension=puntklik'
   ).catch((error) => {
@@ -15,6 +15,15 @@ chrome.runtime.onInstalled.addListener((details) => {
 
   if (details.reason !== 'install') return;
   chrome.tabs.create({ url: 'https://codevictorini.github.io/Smartschool-puntenklikker/' });
+  try {
+    await fetch(`${supabaseUrl}/functions/v1/extension-installed`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ extension: 'PuntKlik', version: chrome.runtime.getManifest().version }),
+    });
+  } catch (error) {
+    console.warn('PuntKlik installatiemelding kon niet worden verstuurd:', error);
+  }
   setLocalStorage({ onboardingPending: true }).catch((error) => {
     console.error('PuntKlik rondleiding kon niet worden voorbereid:', error);
   });
