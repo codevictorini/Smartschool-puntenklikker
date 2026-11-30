@@ -108,6 +108,27 @@
     .progress span { display: block; width: 42%; height: 100%; background: var(--accent); }
     .result-point strong { font-size: 27px; }
     .result-point span { color: var(--accent); font-size: 12px; font-weight: 700; }
+    .other-tools { margin-top: 38px; }
+    .other-tools h2 { margin-bottom: 14px; }
+    .other-tools-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .other-tool {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fffdf8;
+      color: var(--ink);
+      text-decoration: none;
+      transition: border-color .15s, background .15s;
+    }
+    .other-tool:hover { border-color: var(--accent); background: #fff; }
+    .other-tool img { width: 40px; height: 40px; flex: 0 0 40px; object-fit: contain; }
+    .other-tool-copy { min-width: 0; }
+    .other-tool strong { display: block; margin-bottom: 3px; font-size: 15px; }
+    .other-tool span { display: block; color: var(--muted); font-size: 13px; line-height: 1.4; }
+    .other-tool .other-tool-visit { margin-top: 8px; color: var(--accent); font-size: 12px; font-weight: 700; }
     table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 14px; }
     th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; }
     th { color: var(--muted); font-size: 12px; }
@@ -123,6 +144,7 @@
     }
     @media (max-width: 600px) {
       .example-grid { grid-template-columns: 1fr; }
+      .other-tools-grid { grid-template-columns: 1fr; }
     }
   </style>
   <link rel="stylesheet" href="site.css">
@@ -211,6 +233,28 @@
       <li><span data-site-content="home.install.step3.start" data-site-label="Installatiestap 3 (begin)">Klik op </span><strong data-site-content="home.install.step3.button" data-site-label="Installatiestap 3 (knop)">Uitgepakte extensie laden</strong><span data-site-content="home.install.step3.middle" data-site-label="Installatiestap 3 (midden)"> en selecteer de uitgepakte map waar </span><code>manifest.json</code><span data-site-content="home.install.step3.end" data-site-label="Installatiestap 3 (einde)"> in staat.</span></li>
       <li data-site-content="home.install.step4" data-site-label="Installatiestap 4">Open Smartschool en ga naar je resultaten.</li>
     </ol>
+
+    <section class="other-tools" aria-labelledby="other-tools-title">
+      <h2 id="other-tools-title">Nog meer voor Smartschool</h2>
+      <div class="other-tools-grid">
+        <a class="other-tool" href="https://chromewebstore.google.com/detail/smartschool-mod/ljckdkmlkanjmldpecjahangpfnpaldh" target="_blank" rel="noopener noreferrer" aria-label="Smartschool Mod in de Chrome Web Store">
+          <img src="assets/smartschool-mod-icon48.png" alt="">
+          <span class="other-tool-copy">
+            <strong>Smartschool Mod</strong>
+            <span>Pas onder andere je naam, profielfoto en kleuren aan.</span>
+            <span class="other-tool-visit">Bekijk in de Chrome Web Store ↗</span>
+          </span>
+        </a>
+        <a class="other-tool" href="https://chromewebstore.google.com/detail/yalsify-smartschool/milkjfkemfcabnobbbobmimndgbfgmcp" target="_blank" rel="noopener noreferrer" aria-label="Yalsify in de Chrome Web Store">
+          <img src="assets/yalsify-icon48.png" alt="">
+          <span class="other-tool-copy">
+            <strong>Yalsify</strong>
+            <span>Een Smartschool-extensie met extra functies en tools.</span>
+            <span class="other-tool-visit">Bekijk in de Chrome Web Store ↗</span>
+          </span>
+        </a>
+      </div>
+    </section>
 
   </main>
 
