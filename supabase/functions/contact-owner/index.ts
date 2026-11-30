@@ -1,5 +1,6 @@
 const allowedOrigin = "https://codevictorini.github.io";
 const encoder = new TextEncoder();
+const contactRoleId = "1576978206026760332";
 
 function jsonResponse(origin: string, status: number, body: Record<string, string>): Response {
   return new Response(JSON.stringify(body), {
@@ -152,9 +153,15 @@ Deno.serve(async (request: Request): Promise<Response> => {
     return jsonResponse(origin, 400, { error: "Ongeldige aanvraag." });
   }
 
+  const isRemovalFeedback = message.startsWith("Verwijderfeedback\n");
+  const embedMessage = isRemovalFeedback
+    ? message.replace(/^Verwijderfeedback\s*\n/, "").trim()
+    : message;
+  const shouldPingContactRole = !isRemovalFeedback;
   const embedFields = [
-    { name: "Naam", value: escapeDiscordMarkdown(name).slice(0, 1024), inline: true },
-    { name: "Discord-gebruikersnaam", value: discordUsername ? escapeDiscordMarkdown(discordUsername).slice(0, 1024) : "Niet opgegeven", inline: true },
+    { name: "Afzender", value: escapeDiscordMarkdown(name).slice(0, 1024), inline: true },
+    { name: "Discord", value: discordUsername ? escapeDiscordMarkdown(discordUsername).slice(0, 1024) : "Niet opgegeven", inline: true },
+    { name: "Project", value: source, inline: true },
   ];
 
   let discordResponse: Response;
@@ -164,16 +171,25 @@ Deno.serve(async (request: Request): Promise<Response> => {
       redirect: "error",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
+        ...(shouldPingContactRole ? { content: `<@&${contactRoleId}>` } : {}),
         embeds: [{
-          author: { name: `${source} · Contact` },
-          title: "Nieuw bericht",
-          description: escapeDiscordMarkdown(message).slice(0, 4096),
-          color: 0x080808,
+          author: {
+            name: `VICTORINI’S WORK  /  ${source.toUpperCase()}`,
+            url: "https://codevictorini.github.io/portfolio/",
+            icon_url: "https://codevictorini.github.io/portfolio/assets/favicon.png",
+          },
+          title: isRemovalFeedback ? "Feedback na verwijderen" : "Nieuw contactbericht",
+          description: escapeDiscordMarkdown(embedMessage).slice(0, 4096),
+          color: 0x171717,
           fields: embedFields,
-          footer: { text: "Victorini · Contactformulier" },
+          thumbnail: { url: "https://codevictorini.github.io/portfolio/assets/favicon.png" },
+          footer: { text: isRemovalFeedback ? "Bedankt om je feedback te delen" : "Contactformulier · Victorini’s Work" },
           timestamp: new Date().toISOString(),
         }],
-        allowed_mentions: { parse: [] },
+        allowed_mentions: {
+          parse: [],
+          roles: shouldPingContactRole ? [contactRoleId] : [],
+        },
       }),
     });
   } catch {
