@@ -24,9 +24,6 @@
   const secretShopStatus = document.getElementById('secret-shop-status');
   const secretShopList = document.getElementById('secret-shop-list');
   const secretInventory = document.getElementById('secret-inventory');
-  const eventsWidget = document.getElementById('events-widget');
-  const eventsTrigger = document.getElementById('events-trigger');
-  const eventsList = document.getElementById('events-list');
   const settingsButton = document.getElementById('settings');
   const leaderboardLogin = document.getElementById('leaderboard-login');
   const leaderboardLogout = document.getElementById('leaderboard-logout');
@@ -493,92 +490,6 @@
     ownerEventTimer.textContent = `Nog ${days}d ${hours}u ${minutes}m ${seconds}s`;
   }
 
-  function renderEventsWidget() {
-    eventsList.replaceChildren();
-    renderOwnerFruitControls();
-    const events = [];
-    if (activePromo) {
-      const active = Boolean(getActivePromo());
-      const ending = formatEventTime(activePromo.ends_at);
-      events.push({
-        time: Date.parse(activePromo.starts_at) || 0,
-        title: active ? `Promo actief · ${activePromo.discount_percent}% korting` : `Promo afgelopen · ${activePromo.discount_percent}%`,
-        detail: `${activePromo.max_discount_coins} coins max. korting per item · gestart ${formatEventTime(activePromo.starts_at)} · ${active ? `eindigt ${ending}` : `eindigde ${ending}`}`,
-        actor: leaderboardOwnerEmail,
-        actorLabel: 'Gestart door',
-      });
-    }
-    if (secretShopState && secretShopState.updated_by) {
-      events.push({
-        time: Date.parse(secretShopState.updated_at) || 0,
-        title: secretShopState.is_open ? 'Secret shop gespawnd' : 'Secret shop gesloten',
-        detail: `Gewijzigd ${formatEventTime(secretShopState.updated_at)}`,
-        actor: leaderboardOwnerEmail,
-        actorLabel: secretShopState.is_open ? 'Gespawnd door' : 'Gesloten door',
-      });
-    }
-    if (secretShopOpen) {
-      secretShopItems.filter((item) => item.is_active).forEach((item) => {
-        events.push({
-          time: Date.parse(item.created_at) || 0,
-          title: `${item.emoji} ${item.name} gespawnd`,
-          detail: `${item.price} coins · ${thisEffectDescription(item)} · ${formatEventTime(item.created_at)}`,
-          actor: leaderboardOwnerEmail,
-          actorLabel: 'Gespawnd door',
-        });
-      });
-    }
-    activeStoreEvents.forEach((event) => {
-      const config = event.event_config || {};
-      const ends = formatEventTime(event.ends_at);
-      const detailByType = {
-        double_coins: 'Dubbele coins bij punten',
-        coin_gift: `${config.coins || 0} coins per account zolang het event actief is (login vereist)`,
-        coin_shower: `${config.coins_per_bag || 0} coins per aangeklikt muntzakje`,
-        flash_sale: `${config.discount_percent || 0}% korting op ${storeItemName(config.item_key)}`,
-        lucky_drop: `${config.chance_percent || 0}% kans op ${config.reward_coins || 0} extra coins per punt`,
-        points_challenge: `Doel per speler: ${config.target_points || 0} punten · beloning: ${config.reward_coins || 0} coins`,
-        theme: `Thema: ${config.theme || 'onbekend'}`,
-      };
-      const titleByType = {
-        double_coins: 'Dubbele-coins-event',
-        coin_gift: 'Coinbonus-event',
-        coin_shower: 'Muntjesregen',
-        flash_sale: 'Flash sale',
-        lucky_drop: 'Lucky-drop-event',
-        points_challenge: 'Puntenchallenge',
-        theme: 'Thema-event',
-      };
-      events.push({
-        time: Date.parse(event.created_at) || 0,
-        title: titleByType[event.event_type] || 'Winkel-event',
-        detail: `${detailByType[event.event_type] || ''}${config.owner_fruit_granted ? ` · ownerfruit: +${config.fruit_bonus_percent || 60}% coins` : ''} · eindigt ${ends}`,
-        actor: leaderboardOwnerEmail,
-        actorLabel: 'Gestart door',
-      });
-    });
-    events.sort((left, right) => right.time - left.time);
-    if (!events.length) {
-      const empty = document.createElement('li');
-      empty.className = 'event-row';
-      empty.textContent = 'Er zijn momenteel geen events.';
-      eventsList.append(empty);
-      return;
-    }
-    events.forEach((event) => {
-      const row = document.createElement('li');
-      const title = document.createElement('strong');
-      const detail = document.createElement('small');
-      const actor = document.createElement('small');
-      row.className = 'event-row';
-      title.textContent = event.title;
-      detail.textContent = event.detail;
-      actor.textContent = `${event.actorLabel} ${event.actor}`;
-      row.append(title, detail, actor);
-      eventsList.append(row);
-    });
-  }
-
   function renderOwnerFruitControls() {
     ownerFruitControls.replaceChildren();
     const now = Date.now();
@@ -653,14 +564,14 @@
     if (!promo) {
       promoBanner.hidden = true;
       promoBanner.textContent = '';
-      renderEventsWidget();
+      renderOwnerFruitControls();
       return;
     }
     const minutes = Math.max(1, Math.ceil((Date.parse(promo.ends_at) - Date.now()) / 60000));
     promoBanner.hidden = false;
     promoBanner.textContent =
       `Promo actief: ${promo.discount_percent}% korting (max. ${promo.max_discount_coins} coins per item) · nog ${minutes} min`;
-    renderEventsWidget();
+    renderOwnerFruitControls();
   }
 
   function saveSecretCoinBonusEffects() {
@@ -738,7 +649,7 @@
       renderSecretShop();
       if (isLeaderboardOwner) renderOwnerSecretItems();
     }
-    renderEventsWidget();
+    renderOwnerFruitControls();
 
     secretShopToggle.textContent = secretShopOpen ? 'Secret shop sluiten' : 'Secret shop spawnen';
     if (storeRefreshTimer) clearInterval(storeRefreshTimer);
@@ -1328,7 +1239,7 @@
     renderFigures();
     renderToppings();
     if (secretShopOpen || isLeaderboardOwner) renderSecretShop();
-    renderEventsWidget();
+    renderOwnerFruitControls();
   }
 
   function selectFigure(id) {
@@ -1470,30 +1381,6 @@
     void signInToLeaderboard(true);
   });
 
-  function updateEventsExpanded() {
-    const expanded = eventsWidget.classList.contains('is-open')
-      || eventsWidget.matches(':hover')
-      || eventsWidget.contains(document.activeElement);
-    eventsTrigger.setAttribute('aria-expanded', String(expanded));
-  }
-
-  eventsTrigger.addEventListener('click', () => {
-    const isOpen = !eventsWidget.classList.contains('is-open');
-    eventsWidget.classList.toggle('is-open', isOpen);
-    updateEventsExpanded();
-  });
-  eventsWidget.addEventListener('mouseenter', updateEventsExpanded);
-  eventsWidget.addEventListener('mouseleave', updateEventsExpanded);
-  eventsWidget.addEventListener('focusin', updateEventsExpanded);
-  eventsWidget.addEventListener('focusout', updateEventsExpanded);
-  eventsWidget.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-      eventsWidget.classList.remove('is-open');
-      updateEventsExpanded();
-      eventsTrigger.focus();
-    }
-  });
-
   nicknameForm.addEventListener('submit', (event) => {
     event.preventDefault();
     const nickname = nicknameInput.value.trim();
@@ -1542,7 +1429,7 @@
     secretShopSection.hidden = true;
     secretShopList.replaceChildren();
     secretInventory.replaceChildren();
-    renderEventsWidget();
+    renderOwnerFruitControls();
     if (storeRefreshTimer) clearInterval(storeRefreshTimer);
     void loadPublicPromotion().catch((error) => {
       console.error('PuntKlik promo kon niet worden opgehaald:', error);

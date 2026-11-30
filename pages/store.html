@@ -267,48 +267,6 @@
     .owner-player input { min-width: 0; padding: 5px; border: 1px solid #bca88f; border-radius: 5px; }
     .owner-player-id { overflow-wrap: anywhere; color: #705f4d; font-size: 9px; }
     .owner-status { min-height: 16px; color: #8c4a34; font-size: 11px; }
-    .events-widget {
-      position: fixed;
-      z-index: 20;
-      bottom: 8px;
-      left: 8px;
-    }
-    .events-trigger {
-      display: grid;
-      width: 36px;
-      height: 36px;
-      place-items: center;
-      border: 1px solid #8c4a34;
-      border-radius: 7px;
-      background: #fff1c7;
-      color: #755019;
-      font-size: 18px;
-      cursor: pointer;
-    }
-    .events-trigger:focus-visible { outline: 2px dashed #8c4a34; outline-offset: 2px; }
-    .events-panel {
-      position: absolute;
-      bottom: 42px;
-      left: 0;
-      display: none;
-      width: 300px;
-      max-width: calc(100vw - 24px);
-      max-height: 260px;
-      overflow-y: auto;
-      padding: 10px;
-      border: 1px solid #bca88f;
-      border-radius: 9px;
-      background: #fff9ee;
-      box-shadow: 0 3px 14px rgb(56 43 33 / 25%);
-    }
-    .events-widget:hover .events-panel,
-    .events-widget:focus-within .events-panel,
-    .events-widget.is-open .events-panel { display: block; }
-    .events-panel h2 { margin: 0 0 7px; }
-    .events-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
-    .event-row { padding: 7px; border-radius: 6px; background: #f2e8d8; }
-    .event-row strong, .event-row small { display: block; overflow-wrap: anywhere; }
-    .event-row small { margin-top: 2px; color: #705f4d; font-size: 10px; }
     body[data-decoration="night"] .store-item { background: rgb(255 255 255 / 8%); }
   </style>
 </head>
@@ -506,13 +464,6 @@
       </div>
     </div>
   </section>
-  <div class="events-widget" id="events-widget">
-    <button class="events-trigger" id="events-trigger" type="button" aria-label="Events bekijken" aria-controls="events-panel" aria-expanded="false">⚡</button>
-    <section class="events-panel" id="events-panel" aria-label="Winkel-events">
-      <h2>Events</h2>
-      <ol class="events-list" id="events-list"></ol>
-    </section>
-  </div>
   <script src="../js/supabase-config.js"></script>
   <script src="../js/skins.js"></script>
   <script src="../js/store.js"></script>
