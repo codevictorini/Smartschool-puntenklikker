@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Smartschool PuntKlik",
-  "version": "3.5.3",
+  "version": "3.5.4",
   "description": "Tik je punt tevoorschijn, verzamel coins en kies je klikfiguur.",
   "permissions": [
     "storage",

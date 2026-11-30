@@ -13,20 +13,24 @@ chrome.runtime.onInstalled.addListener(async (details) => {
     console.warn('De feedbackpagina voor verwijderen kon niet worden ingesteld:', error);
   });
 
-  if (details.reason !== 'install') return;
-  chrome.tabs.create({ url: 'https://codevictorini.github.io/Smartschool-puntenklikker/' });
-  try {
-    await fetch(`${supabaseUrl}/functions/v1/extension-installed`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ extension: 'PuntKlik', version: chrome.runtime.getManifest().version }),
+  if (details.reason === 'install') {
+    chrome.tabs.create({ url: 'https://codevictorini.github.io/Smartschool-puntenklikker/' });
+    setLocalStorage({ onboardingPending: true }).catch((error) => {
+      console.error('PuntKlik rondleiding kon niet worden voorbereid:', error);
     });
-  } catch (error) {
-    console.warn('PuntKlik installatiemelding kon niet worden verstuurd:', error);
   }
-  setLocalStorage({ onboardingPending: true }).catch((error) => {
-    console.error('PuntKlik rondleiding kon niet worden voorbereid:', error);
-  });
+
+  if (details.reason === 'install' || details.reason === 'update') {
+    try {
+      await fetch(`${supabaseUrl}/functions/v1/extension-installed`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ extension: 'PuntKlik', version: chrome.runtime.getManifest().version }),
+      });
+    } catch (error) {
+      console.warn('PuntKlik installatiemelding kon niet worden verstuurd:', error);
+    }
+  }
 });
 
 function getLocalStorage(keys) {
